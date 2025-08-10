@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ADHD Energy Task Filter Widget</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+            background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+            min-height: 100vh;
+            padding: 16px;
+        }
+
+        .widget {
+            max-width: 400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            padding: 20px;
+            text-align: center;
+            background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+            color: white;
+        }
+
+        .header h1 {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .energy-level {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .content {
+            padding: 20px;
+        }
+
+        .energy-selector {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 24px;
+            justify-content: center;
+        }
+
+        .energy-btn {
+            flex: 1;
+            padding: 12px 16px;
+            border: 2px solid #e2e8f0;
+            background: #f8fafc;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 14px;
+            font-weight: 500;
+            text-align: center;
+        }
+
+        .energy-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .energy-btn.active {
+            border-color: transparent;
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .energy-btn.low.active {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        }
+
+        .energy-btn.medium.active {
+            background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+        }
+
+        .energy-btn.high.active {
+            background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            padding: 16px;
+            border-radius: 12px;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .stat-card.low {
+            background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%);
+            border: 1px solid #a7f3d0;
+        }
+
+        .stat-card.medium {
+            background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+            border: 1px solid #93c5fd;
+        }
+
+        .stat-card.high {
+            background: linear-gradient(135deg, #f3e8ff 0%, #e9d5ff 100%);
+            border: 1px solid #c4b5fd;
+        }
+
+        .stat-value {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            opacity: 0.8;
+            font-weight: 500;
+        }
+
+        .advice-section {
+            margin-top: 20px;
+            padding: 16px;
+            border-radius: 12px;
+            transition: all 0.3s ease;
+        }
+
+        .advice-section.low {
+            background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%);
+            border-left: 4px solid #10b981;
+        }
+
+        .advice-section.medium {
+            background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+            border-left: 4px solid #3b82f6;
+        }
+
+        .advice-section.high {
+            background: linear-gradient(135deg, #f3e8ff 0%, #e9d5ff 100%);
+            border-left: 4px solid #8b5cf6;
+        }
+
+        .advice-title {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+        }
+
+        .advice-content {
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        .celebration {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 48px;
+            animation: celebrate 1s ease-out;
+            pointer-events: none;
+        }
+
+        @keyframes celebrate {
+            0% { opacity: 0; transform: translate(-50%, -50%) scale(0.5); }
+            50% { opacity: 1; transform: translate(-50%, -50%) scale(1.2); }
+            100% { opacity: 0; transform: translate(-50%, -50%) scale(1); }
+        }
+    </style>
+</head>
+<body>
+    <div class="widget">
+        <div class="header">
+            <h1>🧠 Energy-Based Tasks</h1>
+            <div class="energy-level" id="energyLevel">Select your current energy level</div>
+        </div>
+        
+        <div class="content">
+            <div class="energy-selector">
+                <button class="energy-btn low" data-energy="low">
+                    🟢 Low
+                </button>
+                <button class="energy-btn medium" data-energy="medium">
+                    🟡 Medium
+                </button>
+                <button class="energy-btn high" data-energy="high">
+                    🔴 High
+                </button>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card" id="taskCount">
+                    <div class="stat-value">0</div>
+                    <div class="stat-label">Available Tasks</div>
+                </div>
+                <div class="stat-card" id="focusLevel">
+                    <div class="stat-value">0</div>
+                    <div class="stat-label">Max Focus Level</div>
+                </div>
+            </div>
+
+            <div class="advice-section" id="adviceSection" style="display: none;">
+                <div class="advice-title" id="adviceTitle">
+                    💡 Energy-Smart Strategy
+                </div>
+                <div class="advice-content" id="adviceContent">
+                    Select your energy level to get personalized advice
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const energyData = {
+            low: {
+                tasks: 3,
+                focus: 2,
+                advice: "🌱 Focus on gentle progress. One small task at a time. Take breaks between tasks. Stay hydrated and breathe deeply.",
+                theme: "low",
+                message: "🟢 Low energy mode - be kind to yourself today"
+            },
+            medium: {
+                tasks: 5,
+                focus: 4,
+                advice: "⚡ You have steady energy. Batch similar tasks together. Mix easy and moderate tasks. Take regular breaks.",
+                theme: "medium", 
+                message: "🟡 Medium energy - steady progress ahead"
+            },
+            high: {
+                tasks: 8,
+                focus: 5,
+                advice: "🔥 Harness your energy wisely! Tackle challenging tasks first. Make important decisions. Create and innovate - but don't forget to rest.",
+                theme: "high",
+                message: "🔴 High energy - time to conquer your goals!"
+            }
+        };
+
+        let currentEnergy = null;
+
+        function updateInterface(energy) {
+            currentEnergy = energy;
+            const data = energyData[energy];
+            
+            // Update energy level text
+            document.getElementById('energyLevel').textContent = data.message;
+            
+            // Update active button
+            document.querySelectorAll('.energy-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            document.querySelector(`[data-energy="${energy}"]`).classList.add('active');
+            
+            // Update stats with animation
+            const taskCountEl = document.getElementById('taskCount');
+            const focusLevelEl = document.getElementById('focusLevel');
+            
+            // Animate numbers
+            animateNumber(taskCountEl.querySelector('.stat-value'), data.tasks);
+            animateNumber(focusLevelEl.querySelector('.stat-value'), data.focus);
+            
+            // Update theme
+            taskCountEl.className = `stat-card ${data.theme}`;
+            focusLevelEl.className = `stat-card ${data.theme}`;
+            
+            // Show advice section
+            const adviceSection = document.getElementById('adviceSection');
+            const adviceContent = document.getElementById('adviceContent');
+            
+            adviceSection.style.display = 'block';
+            adviceSection.className = `advice-section ${data.theme}`;
+            adviceContent.textContent = data.advice;
+            
+            // Add celebration effect
+            showCelebration();
+            
+            // Add pulse effect to stats
+            taskCountEl.classList.add('pulse');
+            focusLevelEl.classList.add('pulse');
+            
+            setTimeout(() => {
+                taskCountEl.classList.remove('pulse');
+                focusLevelEl.classList.remove('pulse');
+            }, 2000);
+        }
+
+        function animateNumber(element, target) {
+            const start = parseInt(element.textContent) || 0;
+            const duration = 500;
+            const startTime = performance.now();
+            
+            function update(currentTime) {
+                const elapsed = currentTime - startTime;
+                const progress = Math.min(elapsed / duration, 1);
+                const current = Math.round(start + (target - start) * progress);
+                element.textContent = current;
+                
+                if (progress < 1) {
+                    requestAnimationFrame(update);
+                }
+            }
+            
+            requestAnimationFrame(update);
+        }
+
+        function showCelebration() {
+            const celebration = document.createElement('div');
+            celebration.className = 'celebration';
+            celebration.textContent = '✨';
+            document.querySelector('.widget').style.position = 'relative';
+            document.querySelector('.widget').appendChild(celebration);
+            
+            setTimeout(() => {
+                celebration.remove();
+            }, 1000);
+        }
+
+        // Event listeners
+        document.querySelectorAll('.energy-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const energy = btn.getAttribute('data-energy');
+                updateInterface(energy);
+            });
+        });
+
+        // Auto-update based on time of day (optional)
+        function suggestEnergyLevel() {
+            const hour = new Date().getHours();
+            let suggested = 'medium';
+            
+            if (hour < 10 || hour > 20) {
+                suggested = 'low';
+            } else if (hour >= 10 && hour <= 14) {
+                suggested = 'high';
+            }
+            
+            return suggested;
+        }
+
+        // Initialize with suggested energy level after 2 seconds
+        setTimeout(() => {
+            const suggested = suggestEnergyLevel();
+            updateInterface(suggested);
+        }, 2000);
+    </script>
+</body>
+</html>
